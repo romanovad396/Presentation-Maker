@@ -1,0 +1,21 @@
+/* Общие стили страницы: :global говорит модулю не переименовывать этот селектор */
+:global(body) {
+  margin: 0;
+  font-family: Roboto, "Google Sans", Arial, sans-serif;
+  color: #1f1f1f;
+  background: #f9fbfd;
+}
+
+.appContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  /* 100% высота окна браузера */
+}
+
+.mainArea {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  /* не дает вылезти за экран */
+}

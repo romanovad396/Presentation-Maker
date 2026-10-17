@@ -1,0 +1,22 @@
+.input {
+    padding: 6px 8px;
+    border: 1px solid #c4c7c5;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* срабатывает при клике в текстовое поле */
+.input:focus {
+    outline: none;
+    /* убираем браузерную рамку */
+    border-color: #0b57d0;
+}
+
+/* Поле-палитра: компактный квадратик */
+.input[type="color"] {
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    cursor: pointer;
+}

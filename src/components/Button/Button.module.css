@@ -1,0 +1,21 @@
+.button {
+    padding: 6px 16px;
+    border: 1px solid #747775;
+    border-radius: 20px;
+    background: transparent;
+    color: #0b57d0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* действует в момент наведения мыши и только если эта кнопка не заблокирована */
+.button:hover:not(:disabled) {
+    background: #e9eef6;
+}
+
+.button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

@@ -1,0 +1,14 @@
+.text,
+.image {
+  position: absolute;
+}
+
+.text {
+  overflow: hidden;
+  white-space: pre-wrap;
+  /* сохраняет переносы строк из текста */
+}
+
+.image {
+  display: block;
+}

@@ -1,0 +1,6 @@
+.slide {
+  position: relative;
+  width: 900px;
+  height: 540px;
+  overflow: hidden;
+}

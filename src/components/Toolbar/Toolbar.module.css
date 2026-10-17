@@ -1,0 +1,42 @@
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #f9fbfd;
+    border-bottom: 1px solid #e1e3e1;
+}
+
+/* Название выглядит как обычный текст, рамка появляется при наведении и фокусе */
+.toolbar .nameInput {
+    width: 260px;
+    margin-right: 8px;
+    padding: 4px 8px;
+    font-size: 18px;
+    border: 1px solid transparent;
+    background: transparent;
+    /* фон элемента полностью прозрачный */
+}
+
+.toolbar .nameInput:hover {
+    border-color: #c4c7c5;
+}
+
+.toolbar .nameInput:focus {
+    border-color: #0b57d0;
+    background: #ffffff;
+}
+
+/* Главная кнопка: синяя, справа */
+.toolbar .presentButton {
+    margin-left: auto;
+    padding: 8px 24px;
+    color: #ffffff;
+    background: #0b57d0;
+    border-color: #0b57d0;
+}
+
+/* При наведении мыши, и если кнопка не заблокирована */
+.toolbar .presentButton:hover:not(:disabled) {
+    background: #0a4cb8;
+}
