@@ -1,0 +1,100 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e1e3e1;
+}
+
+.title {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.select {
+    width: 120px;
+    padding: 6px 4px;
+    border: 1px solid #c4c7c5;
+    border-radius: 4px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.select:focus {
+    outline: none;
+    border-color: #0b57d0;
+}
+
+.sizeControl {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.stepButton {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid #c4c7c5;
+    border-radius: 50%;
+    background: transparent;
+    color: #1f1f1f;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.stepButton:hover:not(:disabled) {
+    background: #e9eef6;
+}
+
+.stepButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.sizeInput {
+    width: 44px;
+    padding: 4px;
+    border: 1px solid #c4c7c5;
+    border-radius: 4px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 13px;
+    -moz-appearance: textfield;
+    /* убираем стрелочки браузера Mozila */
+    appearance: textfield;
+    /* то же самое, но стандартное свойство */
+}
+
+/* убираем стрелочки с Chrome, Safari, Edge */
+.sizeInput::-webkit-outer-spin-button,
+.sizeInput::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.sizeInput:focus {
+    outline: none;
+    border-color: #0b57d0;
+}
+
+.colorInput {
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid #c4c7c5;
+    border-radius: 4px;
+    background: #ffffff;
+    cursor: pointer;
+}

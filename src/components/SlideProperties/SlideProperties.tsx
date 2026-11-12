@@ -6,14 +6,29 @@ import {
 } from "../../functions/modifiers.js";
 import { Button } from "../Button/Button.js";
 import { TextInput } from "../TextInput/TextInput.js";
+import type { TextStylePreview } from "../../functions/preview.js";
+import { TextStylePanel } from "../TextStylePanel/TextStylePanel.js";
 import styles from "./SlideProperties.module.css";
 
 type SlidePropertiesProps = {
   slide: Slide;
+  selectedObjectIds: string[];
+  onTextStylePreview: (preview: TextStylePreview | null) => void; // показать временный стиль текста на слайде
 };
 
-function SlideProperties({ slide }: SlidePropertiesProps) {
-  // Поле-палитра понимает только цвет вида #rrggbb, для остальных фонов показываем белый
+function SlideProperties({
+  slide,
+  selectedObjectIds,
+  onTextStylePreview,
+}: SlidePropertiesProps) {
+  // Панель текста показываем, только когда выделен ровно один объект и это текст
+  // Если выделена картинка (или несколько объектов), панель текста скрыта
+  const selectedObjects = slide.objects.filter((object) =>
+    selectedObjectIds.includes(object.id),
+  );
+  const selectedObject =
+    selectedObjects.length === 1 ? selectedObjects[0] : null;
+
   const backgroundColor =
     slide.background.type === "color" ? slide.background.color : "#ffffff"; // если тип  фона слайда не цвет, то по умолчанию выставляет белый цвет
 
@@ -38,6 +53,13 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
 
   return (
     <div className={styles.panel}>
+      {selectedObject && selectedObject.type === "text" && (
+        <TextStylePanel
+          slideId={slide.id}
+          object={selectedObject}
+          onPreview={onTextStylePreview}
+        />
+      )}
       <div className={styles.title}>Свойства слайда</div>
 
       <div className={styles.row}>

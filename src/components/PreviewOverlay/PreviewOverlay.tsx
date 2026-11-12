@@ -3,10 +3,10 @@ import type { Slide } from "../../types/slide.js";
 import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import { Button } from "../Button/Button.js";
 import styles from "./PreviewOverlay.module.css";
+import { useEscapeKey } from "../../hooks/UseEscapeKey/UseEscapeKey.js";
+import { useWindowSize } from "../../hooks/UseWindowSize/UseWindowSize.js";
+import { SLIDE_WIDTH, SLIDE_HEIGHT } from "../../constant.js";
 
-// Размер слайда
-const SLIDE_WIDTH = 900;
-const SLIDE_HEIGHT = 540;
 // Высота нижней панели с кнопками
 const CONTROLS_HEIGHT = 60;
 
@@ -21,6 +21,11 @@ function PreviewOverlay({
   currentSlideId,
   onClose,
 }: PreviewOverlayProps) {
+  useEscapeKey(onClose); // Escape закрывает предпросмотр
+
+  // Размер окна: при его изменении компонент перерисуется, и scale пересчитается
+  const { width: windowWidth, height: windowHeight } = useWindowSize();
+
   const slides = presentation.slides;
 
   // Позиция текущего слайда в списке. Если не нашли, показываем первый
@@ -35,8 +40,8 @@ function PreviewOverlay({
 
   // Во сколько раз увеличить слайд, чтобы он целиком поместился на экране
   const scale = Math.min(
-    window.innerWidth / SLIDE_WIDTH, // соотношение ширины экрана к ширине слайда
-    (window.innerHeight - CONTROLS_HEIGHT) / SLIDE_HEIGHT, // соотношение высоты экрана (минус панель кнопок внизу) к высоте слайда
+    windowWidth / SLIDE_WIDTH, // соотношение ширины экрана к ширине слайда
+    (windowHeight - CONTROLS_HEIGHT) / SLIDE_HEIGHT, // соотношение высоты экрана (минус панель кнопок внизу) к высоте слайда
   );
 
   function handlePrev(): void {}

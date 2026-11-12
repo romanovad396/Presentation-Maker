@@ -18,6 +18,8 @@
 .slideWrapper {
   border-radius: 8px;
   overflow: hidden;
+  user-select: none;
+  /* запрещает пользователю выделять текст или элементы на странице с помощью курсора мыши */
   box-shadow:
     0 1px 3px rgba(60, 64, 67, 0.3),
     0 4px 8px 3px rgba(60, 64, 67, 0.15);
