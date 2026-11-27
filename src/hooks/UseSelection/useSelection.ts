@@ -9,7 +9,7 @@ type UseSelectionResult = {
 
 // Хранит, какие объекты слайда выделены
 function useSelection(selectedSlideId: string | null): UseSelectionResult {
-  const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]); // состояние хранит массив  ID строк, которые сейчас выделены
+  const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
 
   // При переходе на другой слайд снимаем прежнее выделение
   useEffect(() => {
@@ -26,11 +26,10 @@ function useSelection(selectedSlideId: string | null): UseSelectionResult {
         if (currentIds.includes(objectId)) {
           return currentIds.filter((id) => id !== objectId); // если Shift нажат и объект уже выделен, убираем его из списка выделенных при повторном нажатии
         }
-        return [...currentIds, objectId]; // если Shift нажат и объект ещё не выделен, добавляем его к остальным выделенным объектам
+        return [...currentIds, objectId];
       });
     },
     [],
-    //кэшируется один раз при старте и больше не пересоздается в памяти
   );
 
   // Снимает выделение при клике по пустому месту слайда

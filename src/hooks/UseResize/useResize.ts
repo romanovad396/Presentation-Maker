@@ -7,11 +7,11 @@ import type { Slide } from "../../types/slide.js";
 const MIN_SIZE = 30;
 
 type UseResizeParams = {
-  slide: Slide | null; // активный слайд: из него берём текущие размеры объекта
+  slide: Slide | null;
 };
 
 type UseResizeResult = {
-  startResize: (objectId: string, clientX: number, clientY: number) => void; // вызываем при mousedown на маркере
+  startResize: (objectId: string, clientX: number, clientY: number) => void;
   wasJustResized: () => boolean; // true, если сейчас закончился ресайз и ближайший click нужно игнорировать
   resizePreview: ResizePreview | null; // временный размер для отрисовки, пока кнопка мыши зажата
 };
@@ -19,9 +19,9 @@ type UseResizeResult = {
 type ResizeState = {
   slideId: string;
   objectId: string;
-  startWidth: number; // ширина и высота в момент нажатия на маркер
+  startWidth: number;
   startHeight: number;
-  startMouseX: number; // координаты мыши в момент нажатия
+  startMouseX: number;
   startMouseY: number;
   width: number; // последний размер, который мы показали на экране
   height: number;
@@ -33,11 +33,11 @@ function useResize({ slide }: UseResizeParams): UseResizeResult {
     null,
   );
 
-  const resizeStateRef = useRef<ResizeState | null>(null); // хранит актуальные значеня, не перерисовывая компонент при изменении
-  const justResizedRef = useRef(false); // Нужна, чтобы после ресайза не принять завершающий клик за снятие выделения
-  const stopListeningRef = useRef<(() => void) | null>(null); // функция, которая отписывает document от mousemove и mouseup
+  const resizeStateRef = useRef<ResizeState | null>(null);
+  const justResizedRef = useRef(false); // после ресайза не принять завершающий клик за снятие выделения
+  const stopListeningRef = useRef<(() => void) | null>(null);
 
-  // Если компонент исчез прямо во время ресайза, обязательно отписываемся от document
+  // Если компонент исчез во время ресайза, отписываемся от document
   useEffect(() => {
     return () => {
       stopListeningRef.current?.();
@@ -56,9 +56,8 @@ function useResize({ slide }: UseResizeParams): UseResizeResult {
         return;
       }
 
-      stopListeningRef.current?.(); // убираем прежние обработчики
+      stopListeningRef.current?.();
 
-      // Запоминаем начальную ширину, высоту и координаты мыши
       resizeStateRef.current = {
         slideId: slide.id,
         objectId,
@@ -86,11 +85,9 @@ function useResize({ slide }: UseResizeParams): UseResizeResult {
         }
 
         // Новый размер = начальный размер + насколько мышь сместилась от точки нажатия
-        // Math.max не даёт размеру стать меньше минимального
         const newWidth = Math.max(MIN_SIZE, state.startWidth + mouseDx);
         const newHeight = Math.max(MIN_SIZE, state.startHeight + mouseDy);
 
-        // Если размер не изменился (уже упёрлись в минимум), ничего не делаем
         if (newWidth === state.width && newHeight === state.height) {
           return;
         }
@@ -106,15 +103,14 @@ function useResize({ slide }: UseResizeParams): UseResizeResult {
         });
       }
 
-      // Завершаем ресайз
       function handleMouseUp(): void {
         const state = resizeStateRef.current;
 
         resizeStateRef.current = null;
         stopListening();
-        setResizePreview(null); // временный размер больше не нужен: сейчас он попадёт в модель
+        setResizePreview(null); // временный размер больше не нужен
 
-        // Если размер не изменился (обычный клик по маркеру), модель не трогаем
+        // Если размер не изменился, модель не трогаем
         if (
           state &&
           (state.width !== state.startWidth ||
@@ -134,14 +130,13 @@ function useResize({ slide }: UseResizeParams): UseResizeResult {
         }, 0);
       }
 
-      // Отписываемся от событий документа
       function stopListening(): void {
         document.removeEventListener("mousemove", handleMouseMove);
         document.removeEventListener("mouseup", handleMouseUp);
         stopListeningRef.current = null;
       }
 
-      document.addEventListener("mousemove", handleMouseMove); // Слушаем мышь на всём документе, а не только на маркере
+      document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
       stopListeningRef.current = stopListening;
     },

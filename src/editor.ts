@@ -1,25 +1,27 @@
 import type { Presentation } from "./types/presentation.js";
 
 let currentPresentation: Presentation | null = null;
-
-/**
- * Устанавливает начальное состояние презентации.
- * Вызывается один раз при загрузке приложения.
- */
-function setInitialState(presentation: Presentation): void {
-  currentPresentation = presentation;
-}
-
-/**
- * Возвращает актуальное состояние презентации.
- * Вызывается из index.tsx для рендеринга.
- */
-function getState(): Presentation | null {
-  return currentPresentation;
-}
+let past: Presentation[] = []; // состояния до текущего (для Undo)
+let future: Presentation[] = []; // отменённые состояния (для Redo)
 
 // функция, которую нужно вызвать после каждого изменения
 let editorChangeHandler: (() => void) | null = null;
+
+let selectedSlideId: string | null = null;
+
+// Включён ли сейчас режим предпросмотра - состояние интерфейса
+let isPreviewMode = false;
+
+function setInitialState(presentation: Presentation): void {
+  currentPresentation = presentation;
+  past = [];
+  future = [];
+}
+
+//  Возвращает актуальное состояние презентации.
+function getState(): Presentation | null {
+  return currentPresentation;
+}
 
 /**
  * Добавляет обработчик изменения модели редактора.
@@ -29,10 +31,6 @@ let editorChangeHandler: (() => void) | null = null;
 function addEditorChangeHandler(handler: () => void): void {
   editorChangeHandler = handler;
 }
-
-// id слайда, который выбрал пользователь
-// Это состояние интерфейса
-let selectedSlideId: string | null = null;
 
 /**
  * Запоминает выбранный слайд и перерисовывает приложение(сообщает интерфейсу, что пора обновиться)
@@ -59,12 +57,7 @@ function getSelectedSlideId(): string | null {
   return exists ? selectedSlideId : currentPresentation.slides[0].id;
 }
 
-// Включён ли сейчас режим предпросмотра - состояние интерфейса
-let isPreviewMode = false;
-
-/**
- * Включает или выключает режим предпросмотра и перерисовывает приложение
- */
+//  Включает или выключает режим предпросмотра и перерисовывает приложение
 function setPreviewMode(mode: boolean): void {
   isPreviewMode = mode;
   if (editorChangeHandler) {
@@ -99,6 +92,12 @@ function dispatch(modifier: Modifier, params: any = null): void {
     return;
   }
 
+  // Сохраняем текущее состояние в past перед изменением
+  past = [...past, currentPresentation];
+
+  // При новом действии очищаем future - отменённые шаги повторить уже нельзя
+  future = [];
+
   modifierParams = params;
   currentPresentation = modifier(currentPresentation, params); // текущая презентация прогоняется через переданную функцию, результат записывается обратно: currentPresentation = addSlide(currentPresentation, "Новый слайд");
 
@@ -106,6 +105,46 @@ function dispatch(modifier: Modifier, params: any = null): void {
   if (editorChangeHandler) {
     editorChangeHandler(); // функция перерисовки приложения
   }
+}
+
+/**
+ * Отменяет последнее действие: текущее состояние уходит в future, возвращается предыдущее из past
+ */
+function undo(): void {
+  if (past.length === 0 || !currentPresentation) {
+    return;
+  }
+  future = [currentPresentation, ...future]; // текущее состояние + все остальное что уже было там
+  currentPresentation = past[past.length - 1]; // делаем настоящим моментом - самый последний элемент массива
+  past = past.slice(0, -1); // копия массива без последнего элемента
+  if (editorChangeHandler) {
+    editorChangeHandler();
+  }
+}
+
+/**
+ * Повторяет отменённое действие: текущее состояние уходит в past, берётся следующее из future
+ */
+function redo(): void {
+  if (future.length === 0 || !currentPresentation) {
+    return;
+  }
+  past = [...past, currentPresentation];
+  currentPresentation = future[0];
+  future = future.slice(1);
+  if (editorChangeHandler) {
+    editorChangeHandler();
+  }
+}
+
+// Есть ли что отменять
+function getCanUndo(): boolean {
+  return past.length > 0;
+}
+
+// Есть ли что повторять
+function getCanRedo(): boolean {
+  return future.length > 0;
 }
 
 export {
@@ -117,4 +156,8 @@ export {
   getSelectedSlideId,
   setPreviewMode,
   getPreviewMode,
+  undo,
+  redo,
+  getCanUndo,
+  getCanRedo,
 };

@@ -1,4 +1,6 @@
-import type { Slide } from "../../types/slide.js";
+import type { TextStylePreview } from "../../functions/preview.js";
+import type { Slide, Background } from "../../types/slide.js";
+import { BackgroundPanel } from "../BackgroundPanel/BackgroundPanel.js";
 import { dispatch } from "../../editor.js";
 import {
   changeSlideBackgroundColor,
@@ -6,7 +8,6 @@ import {
 } from "../../functions/modifiers.js";
 import { Button } from "../Button/Button.js";
 import { TextInput } from "../TextInput/TextInput.js";
-import type { TextStylePreview } from "../../functions/preview.js";
 import { TextStylePanel } from "../TextStylePanel/TextStylePanel.js";
 import styles from "./SlideProperties.module.css";
 
@@ -14,12 +15,14 @@ type SlidePropertiesProps = {
   slide: Slide;
   selectedObjectIds: string[];
   onTextStylePreview: (preview: TextStylePreview | null) => void; // показать временный стиль текста на слайде
+  onBackgroundPreview: (background: Background | null) => void; // показать временный фон на слайде
 };
 
 function SlideProperties({
   slide,
   selectedObjectIds,
   onTextStylePreview,
+  onBackgroundPreview,
 }: SlidePropertiesProps) {
   // Панель текста показываем, только когда выделен ровно один объект и это текст
   // Если выделена картинка (или несколько объектов), панель текста скрыта
@@ -28,13 +31,6 @@ function SlideProperties({
   );
   const selectedObject =
     selectedObjects.length === 1 ? selectedObjects[0] : null;
-
-  const backgroundColor =
-    slide.background.type === "color" ? slide.background.color : "#ffffff"; // если тип  фона слайда не цвет, то по умолчанию выставляет белый цвет
-
-  function handleColorChange(color: string): void {
-    dispatch(changeSlideBackgroundColor, { slideId: slide.id, color });
-  }
 
   function handleAddText(): void {
     dispatch(addTextToSlide, {
@@ -53,6 +49,8 @@ function SlideProperties({
 
   return (
     <div className={styles.panel}>
+      <div className={styles.title}>Свойства слайда</div>
+
       {selectedObject && selectedObject.type === "text" && (
         <TextStylePanel
           slideId={slide.id}
@@ -60,16 +58,13 @@ function SlideProperties({
           onPreview={onTextStylePreview}
         />
       )}
-      <div className={styles.title}>Свойства слайда</div>
-
-      <div className={styles.row}>
-        <span>Цвет фона</span>
-        <TextInput
-          type="color"
-          value={backgroundColor}
-          onChange={handleColorChange}
+      {selectedObjectIds.length === 0 && (
+        <BackgroundPanel
+          key={slide.id}
+          slide={slide}
+          onPreview={onBackgroundPreview}
         />
-      </div>
+      )}
 
       <Button text="+ Текст" onClick={handleAddText} />
     </div>

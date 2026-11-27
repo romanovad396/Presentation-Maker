@@ -23,7 +23,7 @@ function TextInput({
       type={type}
       value={value}
       placeholder={placeholder}
-      onChange={(event) => onChange?.(event.target.value)} // когда пользователь нажимает клавишу на клавиатуре, браузер создает событие.
+      onChange={(event) => onChange?.(event.target.value)} // когда пользователь нажимает клавишу на клавиатуре, браузер создает событие
       // event.target.value - то, что пользователь только что напечатал. ?. - безопасный вызов(проверка передали ли ф-ю)
     />
   );

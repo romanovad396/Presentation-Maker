@@ -86,7 +86,7 @@ function TextStylePanel({ slideId, object, onPreview }: TextStylePanelProps) {
     });
   }
 
-  // Шрифт: один выбор в списке - одно действие - один dispatch
+  // Шрифт
   function handleFontFamilyChange(newFontFamily: string): void {
     setFontFamily(newFontFamily);
     applyStyle(newFontFamily, object.fontSize, object.fontColor);

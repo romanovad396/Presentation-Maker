@@ -1,21 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RefObject } from "react"; // тип, к-ый проверяет передали ли реф и что внутри лежит DOM-элемент/null
+import type { RefObject } from "react";
 import { dispatch } from "../../editor.js";
 import { moveObjectsInPresentation } from "../../functions/modifiers.js";
 import type { DragPreview } from "../../functions/preview.js";
 import type { Slide } from "../../types/slide.js";
 import { SLIDE_WIDTH, SLIDE_HEIGHT } from "../../constant.js";
 
-// Что хук получает снаружи
 type UseDragAndDropParams = {
-  slideRef: RefObject<HTMLElement | null>; // элемент слайда: от его левого верхнего угла считаем координаты мыши
+  slideRef: RefObject<HTMLElement | null>;
   slide: Slide | null;
   selectedObjectIds: string[];
 };
 
-// Что хук отдаёт наружу
 type UseDragAndDropResult = {
-  startDrag: (objectId: string, clientX: number, clientY: number) => void; // вызываем при mousedown на объекте
+  startDrag: (objectId: string, clientX: number, clientY: number) => void;
   wasJustDragged: () => boolean; // true, если сейчас закончилось перетаскивание и ближайший click нужно игнорировать
   dragPreview: DragPreview | null; // временное смещение для отрисовки, пока кнопка мыши зажата
 };
@@ -24,19 +22,16 @@ type UseDragAndDropResult = {
 type DragState = {
   slideId: string;
   objectIds: string[];
-  startMouseX: number; // координаты мыши (в системе слайда) в момент нажатия
+  startMouseX: number;
   startMouseY: number;
-  // Насколько можно сдвинуть группу, чтобы она не вышла за границы слайда
   minDx: number;
   maxDx: number;
   minDy: number;
   maxDy: number;
-  // Последнее смещение, которое мы показали на экране
   dx: number;
   dy: number;
 };
 
-// Ограничивает число value диапазоном от min до max
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
@@ -46,21 +41,19 @@ function useDragAndDrop({
   slide,
   selectedObjectIds,
 }: UseDragAndDropParams): UseDragAndDropResult {
-  // Пока кнопка зажата, смещение хранится только здесь, а не в модели презентации
   const [dragPreview, setDragPreview] = useState<DragPreview | null>(null);
 
-  const dragStateRef = useRef<DragState | null>(null); // null - значит, сейчас ничего не перетаскиваем
-  const justDraggedRef = useRef(false); // Нужна, чтобы после перемещения не принять завершающий клик за новое выделение
-  const stopListeningRef = useRef<(() => void) | null>(null); // функция, которая отписывает document от mousemove и mouseup
+  const dragStateRef = useRef<DragState | null>(null);
+  const justDraggedRef = useRef(false); // после перемещения не принять завершающий клик за новое выделение
+  const stopListeningRef = useRef<(() => void) | null>(null);
 
-  // Если компонент исчез прямо во время перетаскивания, обязательно отписываемся от document
+  // Если компонент исчез во время перетаскивания, отписываемся от document
   useEffect(() => {
     return () => {
       stopListeningRef.current?.();
     };
   }, []);
 
-  // Начинаем перетаскивание выделенных объектов
   const startDrag = useCallback(
     (objectId: string, clientX: number, clientY: number): void => {
       if (
@@ -78,12 +71,12 @@ function useDragAndDrop({
         return;
       }
 
-      stopListeningRef.current?.(); // убираем прежние обработчики, если они остались
+      stopListeningRef.current?.();
 
-      const rect = slideRef.current.getBoundingClientRect(); // нужно для перевода координат курсора относительно окна браузера в координаты слайда
+      const rect = slideRef.current.getBoundingClientRect();
 
       // Рамка, в которую вписаны все перемещаемые объекты
-      const minX = Math.min(...movingObjects.map((object) => object.x)); // ищет самую левую координату среди всех выделенных фигур
+      const minX = Math.min(...movingObjects.map((object) => object.x));
       const minY = Math.min(...movingObjects.map((object) => object.y));
       const maxX = Math.max(
         ...movingObjects.map((object) => object.x + object.width),
@@ -96,10 +89,9 @@ function useDragAndDrop({
       dragStateRef.current = {
         slideId: slide.id,
         objectIds: movingObjects.map((object) => object.id),
-        startMouseX: clientX - rect.left, // координаты мыши относительно левого верхнего угла слайда
+        startMouseX: clientX - rect.left,
         startMouseY: clientY - rect.top,
-        // Math.min и Math.max - нужны, чтобы объект, который уже торчит за краем, можно было вернуть внутрь
-        minDx: Math.min(0, -minX), // если самая левая фигура стоит на X = 100, значит, мы можем сдвинуть всю группу влево максимум на -100
+        minDx: Math.min(0, -minX),
         maxDx: Math.max(0, SLIDE_WIDTH - maxX),
         minDy: Math.min(0, -minY),
         maxDy: Math.max(0, SLIDE_HEIGHT - maxY),
@@ -116,7 +108,7 @@ function useDragAndDrop({
         }
 
         const currentRect = slideRef.current.getBoundingClientRect();
-        const currentMouseX = event.clientX - currentRect.left; // координаты курсора относительно левого верхнего угла слайда
+        const currentMouseX = event.clientX - currentRect.left;
         const currentMouseY = event.clientY - currentRect.top;
 
         // Насколько мышь сместилась от точки нажатия
@@ -131,7 +123,6 @@ function useDragAndDrop({
         const dx = clamp(mouseDx, dragState.minDx, dragState.maxDx);
         const dy = clamp(mouseDy, dragState.minDy, dragState.maxDy);
 
-        // Ничего не обновляем, если смещение не изменилось
         if (dx === dragState.dx && dy === dragState.dy) {
           return;
         }
@@ -142,13 +133,12 @@ function useDragAndDrop({
         setDragPreview({ objectIds: dragState.objectIds, dx, dy });
       }
 
-      // Завершаем перетаскивание
       function handleMouseUp(): void {
         const dragState = dragStateRef.current;
 
         dragStateRef.current = null;
         stopListening();
-        setDragPreview(null); // временное смещение больше не нужно
+        setDragPreview(null);
 
         if (dragState && (dragState.dx !== 0 || dragState.dy !== 0)) {
           dispatch(moveObjectsInPresentation, {
@@ -165,7 +155,6 @@ function useDragAndDrop({
         }, 0);
       }
 
-      // Отписываемся от событий документа
       function stopListening(): void {
         document.removeEventListener("mousemove", handleMouseMove);
         document.removeEventListener("mouseup", handleMouseUp);

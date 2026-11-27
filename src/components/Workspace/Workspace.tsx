@@ -1,11 +1,12 @@
+import type { Presentation } from "../../types/presentation.js";
+import type { TextStylePreview } from "../../functions/preview.js";
+import type { Background } from "../../types/slide.js";
 import { useMemo, useRef, useState } from "react";
 import { getPreviewSlide } from "../../functions/preview.js";
-import type { TextStylePreview } from "../../functions/preview.js";
 import { useSelection } from "../../hooks/UseSelection/useSelection.js";
 import { useDragAndDrop } from "../../hooks/UseDragAndDrop/useDragAndDrop.js";
 import { useResize } from "../../hooks/UseResize/useResize.js";
-import { useDeleteKey } from "../../hooks/UseDeleteKey/useDeleteKey.js";
-import type { Presentation } from "../../types/presentation.js";
+import { useDeleteKey } from "../../hooks/useDeleteKey/UseDeleteKey.js";
 import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import { SlideProperties } from "../SlideProperties/SlideProperties.js";
 import styles from "./Workspace.module.css";
@@ -37,11 +38,16 @@ function Workspace({ presentation, selectedSlideId }: WorkspaceProps) {
     onDeleted: clearSelection,
   });
 
-  // Временный стиль текста: пока пользователь выбирает цвет в палитре, он виден на слайде, а модель не меняется
+  // Временный стиль текста - пока пользователь выбирает цвет, он виден на слайде, а модель не меняется
   const [textStylePreview, setTextStylePreview] =
     useState<TextStylePreview | null>(null);
 
-  // Слайд с учётом незавершённого действия: пока мышь зажата или открыта палитра, изменения видны на экране, а модель не меняется
+  // Временный фон - пока пользователь выбирает цвет, он виден на слайде
+  const [backgroundPreview, setBackgroundPreview] = useState<Background | null>(
+    null,
+  );
+
+  // Пока мышь зажата или открыта палитра, изменения видны на экране, а модель не меняется
   const visibleSlide = useMemo(
     () =>
       selectedSlide
@@ -49,9 +55,16 @@ function Workspace({ presentation, selectedSlideId }: WorkspaceProps) {
             drag: dragPreview,
             resize: resizePreview,
             textStyle: textStylePreview,
+            background: backgroundPreview,
           })
         : null,
-    [selectedSlide, dragPreview, resizePreview, textStylePreview],
+    [
+      selectedSlide,
+      dragPreview,
+      resizePreview,
+      textStylePreview,
+      backgroundPreview,
+    ],
   );
 
   // После перетаскивания или ресайза браузер присылает click: он не должен менять выделение
@@ -103,6 +116,7 @@ function Workspace({ presentation, selectedSlideId }: WorkspaceProps) {
         slide={selectedSlide}
         selectedObjectIds={selectedObjectIds}
         onTextStylePreview={setTextStylePreview}
+        onBackgroundPreview={setBackgroundPreview}
       />
     </div>
   );

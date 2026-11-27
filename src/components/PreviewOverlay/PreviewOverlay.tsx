@@ -3,8 +3,8 @@ import type { Slide } from "../../types/slide.js";
 import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import { Button } from "../Button/Button.js";
 import styles from "./PreviewOverlay.module.css";
-import { useEscapeKey } from "../../hooks/UseEscapeKey/UseEscapeKey.js";
-import { useWindowSize } from "../../hooks/UseWindowSize/UseWindowSize.js";
+import { useEscapeKey } from "../../hooks/UseEscapeKey/useEscapeKey.js";
+import { useWindowSize } from "../../hooks/UseWindowSize/useWindowSize.js";
 import { SLIDE_WIDTH, SLIDE_HEIGHT } from "../../constant.js";
 
 // Высота нижней панели с кнопками

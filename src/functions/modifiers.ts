@@ -1,7 +1,12 @@
 import type { Presentation } from "../types/presentation.js";
 import type { Slide } from "../types/slide.js";
 import type { TextObject } from "../types/objects.js";
-import { setSlideBackgroundColor } from "./slide.js";
+import {
+  setSlideBackgroundColor,
+  setSlideBackgroundImage,
+  setSlideBackgroundGradient,
+  clearSlideBackground,
+} from "./slide.js";
 import {
   addTextObject,
   addImageObject,
@@ -56,6 +61,21 @@ type UpdateTextStyleParams = {
   fontColor: string;
 };
 
+type BackgroundImageParams = {
+  slideId: string;
+  imageUrl: string;
+};
+
+type BackgroundGradientParams = {
+  slideId: string;
+  colors: string[];
+  angle: number;
+};
+
+type ResetBackgroundParams = {
+  slideId: string;
+};
+
 function updateSlide(
   presentation: Presentation,
   slideId: string,
@@ -75,6 +95,35 @@ function changeSlideBackgroundColor(
 ): Presentation {
   return updateSlide(presentation, params.slideId, (slide) =>
     setSlideBackgroundColor(slide, params.color),
+  );
+}
+
+function changeSlideBackgroundImage(
+  presentation: Presentation,
+  params: BackgroundImageParams,
+): Presentation {
+  return updateSlide(presentation, params.slideId, (slide) =>
+    setSlideBackgroundImage(slide, params.imageUrl),
+  );
+}
+
+// Ставит линейный градиент
+function changeSlideBackgroundGradient(
+  presentation: Presentation,
+  params: BackgroundGradientParams,
+): Presentation {
+  return updateSlide(presentation, params.slideId, (slide) =>
+    setSlideBackgroundGradient(slide, params.colors, params.angle),
+  );
+}
+
+// Убирает фон слайда
+function resetSlideBackground(
+  presentation: Presentation,
+  params: ResetBackgroundParams,
+): Presentation {
+  return updateSlide(presentation, params.slideId, (slide) =>
+    clearSlideBackground(slide),
   );
 }
 
@@ -173,6 +222,19 @@ function updateTextStyleInPresentation(
   );
 }
 
+export type {
+  BackgroundColorParams,
+  BackgroundImageParams,
+  BackgroundGradientParams,
+  ResetBackgroundParams,
+  AddTextParams,
+  AddImageParams,
+  RemoveObjectsParams,
+  MoveObjectsParams,
+  ResizeObjectParams,
+  UpdateTextStyleParams,
+};
+
 export {
   changeSlideBackgroundColor,
   addTextToSlide,
@@ -182,4 +244,7 @@ export {
   moveObjectsInPresentation,
   resizeObjectInPresentation,
   updateTextStyleInPresentation,
+  changeSlideBackgroundImage,
+  changeSlideBackgroundGradient,
+  resetSlideBackground,
 };
