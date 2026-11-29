@@ -1,11 +1,12 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
+import { useSelector } from "react-redux";
+import { useAppDispatch } from "../../store/hooks.js";
+import { undo, redo } from "../../store/slices/presentationSlice.js";
 import {
-  undo,
-  redo,
   getCanUndo,
   getCanRedo,
-  getPreviewMode,
-} from "../../editor.js";
+  getIsPreviewMode,
+} from "../../store/slices/selectors.js";
 
 type HistoryUI = {
   canUndo: boolean;
@@ -14,39 +15,34 @@ type HistoryUI = {
   onRedo: () => void;
 };
 
-// Хук связывает историю из editor.ts с интерфейсом
 function useHistoryUI(): HistoryUI {
-  const [canUndo, setCanUndo] = useState(getCanUndo());
-  const [canRedo, setCanRedo] = useState(getCanRedo());
+  const dispatch = useAppDispatch();
 
-  // Приложение перерисовывается после каждого dispatch/undo/redo,
-  // поэтому после каждой перерисовки спрашиваем у editor.ts, что сейчас в стеках
-  useEffect(() => {
-    setCanUndo(getCanUndo());
-    setCanRedo(getCanRedo());
-  });
+  // подписываемся на store и перерисовываем компонент только когда флаг реально поменялся
+  const canUndo = useSelector(getCanUndo);
+  const canRedo = useSelector(getCanRedo);
+  const isPreviewMode = useSelector(getIsPreviewMode);
 
   const onUndo = useCallback(() => {
-    undo();
-  }, []);
+    dispatch(undo());
+  }, [dispatch]);
 
   const onRedo = useCallback(() => {
-    redo();
-  }, []);
+    dispatch(redo());
+  }, [dispatch]);
 
+  // Горячие клавиши отменить и повторить
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
-      // Нужна именно Ctrl (на Mac - Cmd)
       if (!event.ctrlKey && !event.metaKey) {
         return;
       }
 
-      // В режиме предпросмотра слайд редактировать нельзя
-      if (getPreviewMode()) {
+      if (isPreviewMode) {
         return;
       }
 
-      // В полях ввода Ctrl+Z должен отменять набранный текст
+      // В полях ввода Ctrl+ z должен отменять набранный текст, а не действия на слайде
       const target = event.target as HTMLElement;
       if (
         target.tagName === "INPUT" ||
@@ -69,11 +65,10 @@ function useHistoryUI(): HistoryUI {
 
     document.addEventListener("keydown", handleKeyDown);
 
-    // Когда компонент исчезает, перестаём слушать клавиатуру
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onUndo, onRedo]);
+  }, [onUndo, onRedo, isPreviewMode]);
 
   return { canUndo, canRedo, onUndo, onRedo };
 }

@@ -37,27 +37,37 @@ export interface PresentationState {
   presentation: Presentation | null;
   activeSlideId: string | null;
   isPreviewMode: boolean;
+  past: Presentation[]; // история для Undo
+  future: Presentation[]; // отменённые для Redo
 }
 
 const initialState: PresentationState = {
-  presentation: null, // пока презентация не загружена
+  presentation: null,
   activeSlideId: null,
   isPreviewMode: false,
+  past: [],
+  future: [],
 };
 
-// Применяет чистую функцию к презентации в состоянии
+// Применяет функцию к презентации в состоянии
 // Все изменения презентации идут через неё
 function applyChange(
   state: PresentationState,
   change: (presentation: Presentation) => Presentation,
 ): void {
-  if (!state.presentation) {
+  const current = state.presentation;
+  if (!current) {
     return;
   }
-  state.presentation = change(state.presentation);
+  const next = change(current);
+  if (next === current) {
+    return;
+  }
+  state.past.push(current); // старое состояние уходит в массив истории
+  state.future = []; //после нового действия повторить уже нельзя
+  state.presentation = next;
 }
 
-// Если активный слайд пропал (удалили), активным становится первый слайд, если слайдов нет - null
 function fixActiveSlide(state: PresentationState): void {
   const slides = state.presentation?.slides ?? [];
   const exists = slides.some((slide) => slide.id === state.activeSlideId); // .some() перебирает слайды и возвращает true, если нашел совпадение
@@ -70,20 +80,42 @@ const presentationSlice = createSlice({
   name: "presentation",
   initialState,
   reducers: {
-    // Загружает презентацию в store (при запуске приложения)
+    // Загружает презентацию в store при запуске приложения
     setPresentation: (state, action: PayloadAction<Presentation>) => {
-      // state - текущее состояние (можно менять напрямую)
-      // action.payload — это данные, которые пришли извне (сама презентация)
+      // action.payload - это данные, которые пришли извне (сама презентация)
       state.presentation = action.payload;
       state.activeSlideId = action.payload.slides[0]?.id ?? null;
+      state.past = [];
+      state.future = [];
     },
-    // Делает слайд активным по клику пользователя
     setActiveSlide: (state, action: PayloadAction<string>) => {
       state.activeSlideId = action.payload;
     },
-    // Включает или выключает режим предпросмотра
     setPreviewMode: (state, action: PayloadAction<boolean>) => {
       state.isPreviewMode = action.payload;
+    },
+
+    // текущее состояние уходит в future, возвращается последнее из past
+    undo: (state) => {
+      if (state.past.length === 0 || !state.presentation) {
+        return;
+      }
+      const previous = state.past[state.past.length - 1];
+      state.future.unshift(state.presentation); // кладёт текущее состояние в начало future
+      state.past.pop();
+      state.presentation = previous;
+      fixActiveSlide(state);
+    },
+    // текущее состояние уходит в past, берётся первое из future
+    redo: (state) => {
+      if (state.future.length === 0 || !state.presentation) {
+        return;
+      }
+      const next = state.future[0];
+      state.past.push(state.presentation);
+      state.future.shift(); // удаляет первый элемент из future
+      state.presentation = next;
+      fixActiveSlide(state);
     },
 
     updatePresentationName: (state, action: PayloadAction<string>) => {
@@ -155,7 +187,6 @@ const presentationSlice = createSlice({
       );
     },
 
-    // Объекты на слайде
     addTextObject: (state, action: PayloadAction<AddTextParams>) => {
       applyChange(state, (presentation) =>
         addTextToSlide(presentation, action.payload),
@@ -196,6 +227,8 @@ export const {
   setPresentation,
   setActiveSlide,
   setPreviewMode,
+  undo,
+  redo,
   updatePresentationName,
   addSlide,
   removeSlides,

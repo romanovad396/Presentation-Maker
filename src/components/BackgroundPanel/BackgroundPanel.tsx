@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { dispatch } from "../../editor.js";
+import { useAppDispatch } from "../../store/hooks.js";
 import {
-  changeSlideBackgroundColor,
-  changeSlideBackgroundGradient,
-  resetSlideBackground,
-} from "../../functions/modifiers.js";
+  setSlideBackgroundColor,
+  setSlideBackgroundGradient,
+  clearSlideBackground,
+} from "../../store/slices/presentationSlice.js";
 import { useBackgroundImage } from "../../hooks/UseBackgroundImage/useBackgroundImage.js";
 import type { Slide, Background } from "../../types/slide.js";
 import { Button } from "../Button/Button.js";
@@ -21,6 +21,8 @@ function toHexColor(color: string | undefined, fallback: string): string {
 }
 
 function BackgroundPanel({ slide, onPreview }: BackgroundPanelProps) {
+  const dispatch = useAppDispatch();
+
   const background = slide.background;
 
   // Открыта панель фона или свёрнута (по умолчанию свёрнута)
@@ -31,7 +33,7 @@ function BackgroundPanel({ slide, onPreview }: BackgroundPanelProps) {
     background.type === "color"
       ? toHexColor(background.color, "#ffffff")
       : "#ffffff";
-  const [color, setColor] = useState(savedColor); // setColor -  хранит текущий цвет в памяти палитры
+  const [color, setColor] = useState(savedColor);
   const colorInputRef = useRef<HTMLInputElement | null>(null);
 
   // Если на слайде уже есть градиент, мы достаем из него первый цвет, второй цвет и угол наклона
@@ -52,7 +54,6 @@ function BackgroundPanel({ slide, onPreview }: BackgroundPanelProps) {
     slide.id,
   );
 
-  // Если фон в модели изменился, палитра показывает актуальный цвет
   useEffect(() => {
     setColor(savedColor);
   }, [savedColor]);
@@ -87,12 +88,11 @@ function BackgroundPanel({ slide, onPreview }: BackgroundPanelProps) {
       const chosenColor = (event.target as HTMLInputElement).value;
       onPreview(null);
       if (background.type === "color" && background.color === chosenColor) {
-        return; // ничего не изменилось, если выбрали то же самое
+        return;
       }
-      dispatch(changeSlideBackgroundColor, {
-        slideId: slide.id,
-        color: chosenColor,
-      });
+      dispatch(
+        setSlideBackgroundColor({ slideId: slide.id, color: chosenColor }),
+      );
     }
 
     input.addEventListener("change", handleColorCommit);
@@ -101,19 +101,20 @@ function BackgroundPanel({ slide, onPreview }: BackgroundPanelProps) {
     };
   });
 
-  // Градиент
   function handleApplyGradient(): void {
-    const angle = Math.min(Math.max(Number(angleText) || 0, 0), 360); // угол 0-360
-    dispatch(changeSlideBackgroundGradient, {
-      slideId: slide.id,
-      colors: [firstColor, secondColor],
-      angle,
-    });
+    const angle = Math.min(Math.max(Number(angleText) || 0, 0), 360);
+    dispatch(
+      setSlideBackgroundGradient({
+        slideId: slide.id,
+        colors: [firstColor, secondColor],
+        angle,
+      }),
+    );
   }
 
   // Сброс фона
   function handleReset(): void {
-    dispatch(resetSlideBackground, { slideId: slide.id });
+    dispatch(clearSlideBackground({ slideId: slide.id }));
   }
 
   return (
@@ -121,7 +122,7 @@ function BackgroundPanel({ slide, onPreview }: BackgroundPanelProps) {
       <button
         type="button"
         className={styles.header}
-        onClick={() => setIsOpen(!isOpen)} // при нажатии на кнопку, меняется true, faulse меню
+        onClick={() => setIsOpen(!isOpen)}
       >
         <span>Фон слайда</span>
         <span>{isOpen ? "▾" : "▸"}</span>

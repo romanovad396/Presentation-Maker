@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { dispatch } from "../../editor.js";
-import { moveObjectsInPresentation } from "../../functions/modifiers.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import { moveObjects } from "../../store/slices/presentationSlice.js";
 import type { DragPreview } from "../../functions/preview.js";
 import type { Slide } from "../../types/slide.js";
 import { SLIDE_WIDTH, SLIDE_HEIGHT } from "../../constant.js";
@@ -41,6 +41,8 @@ function useDragAndDrop({
   slide,
   selectedObjectIds,
 }: UseDragAndDropParams): UseDragAndDropResult {
+  const dispatch = useAppDispatch();
+
   const [dragPreview, setDragPreview] = useState<DragPreview | null>(null);
 
   const dragStateRef = useRef<DragState | null>(null);
@@ -141,12 +143,14 @@ function useDragAndDrop({
         setDragPreview(null);
 
         if (dragState && (dragState.dx !== 0 || dragState.dy !== 0)) {
-          dispatch(moveObjectsInPresentation, {
-            slideId: dragState.slideId,
-            objectIds: dragState.objectIds,
-            dx: dragState.dx,
-            dy: dragState.dy,
-          });
+          dispatch(
+            moveObjects({
+              slideId: dragState.slideId,
+              objectIds: dragState.objectIds,
+              dx: dragState.dx,
+              dy: dragState.dy,
+            }),
+          );
         }
 
         // Браузер присылает click сразу после mouseup. Сбрасываем флаг, когда этот click уже обработан, т.е выполняет код в последнюю очередь

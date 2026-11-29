@@ -1,20 +1,16 @@
 import type { Presentation } from "../../types/presentation.js";
+import { useAppDispatch } from "../../store/hooks.js";
 import {
-  dispatch,
-  getState,
-  setSelectedSlideId,
-  setPreviewMode,
-} from "../../editor.js";
-import {
+  addSlide,
   updatePresentationName,
-  savePresentation,
-} from "../../functions/presentation.js";
-import { addSlide } from "../../functions/slide.js";
+  setPreviewMode,
+} from "../../store/slices/presentationSlice.js";
+import { savePresentation } from "../../functions/presentation.js";
+import { downloadJson } from "../../files.js";
+import { usePdfExport } from "../../hooks/UsePdfExport/usePdfExport.js";
+import { useImageInsert } from "../../hooks/UseImageInsert/useImageInsert.js";
 import { Button } from "../Button/Button.js";
 import { TextInput } from "../TextInput/TextInput.js";
-import { downloadJson } from "../../files.js";
-import { useImageInsert } from "../../hooks/UseImageInsert/useImageInsert.js";
-import { usePdfExport } from "../../hooks/UsePdfExport/usePdfExport.js";
 import styles from "./Toolbar.module.css";
 
 type ToolbarProps = {
@@ -34,30 +30,20 @@ function Toolbar({
   onUndo,
   onRedo,
 }: ToolbarProps) {
+  const dispatch = useAppDispatch();
+
   const { inputRef, openFilePicker, handleFileChange } =
     useImageInsert(selectedSlideId);
-
   const { exportToPdf, isExporting } = usePdfExport();
 
   function handleNameChange(name: string): void {
-    dispatch(updatePresentationName, name);
+    dispatch(updatePresentationName(name));
   }
 
   function handleAddSlide(): void {
-    dispatch(addSlide);
-
-    // Берём свежее состояние: в пропсе presentation нового слайда ещё нет
-    const updated = getState();
-    if (!updated) {
-      return;
-    }
-
-    // addSlide кладёт новый слайд в конец, значит он последний и становится активным
-    const newSlide = updated.slides[updated.slides.length - 1];
-    setSelectedSlideId(newSlide.id);
+    dispatch(addSlide({}));
   }
-
-  // Презентация превращается в текстовый файл формата JSON, после чего браузер скачивает этот файл на компьютер
+  // Презентация превращается в текстовый файл формата JSON для скачивания
   function handleSave(): void {
     const json = savePresentation(presentation);
     downloadJson(`${presentation.name}.json`, json);
@@ -70,7 +56,7 @@ function Toolbar({
 
   // Включает полноэкранный режим
   function handleStartPreview(): void {
-    setPreviewMode(true);
+    dispatch(setPreviewMode(true));
   }
   return (
     <div className={styles.toolbar}>

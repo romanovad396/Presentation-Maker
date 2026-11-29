@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { dispatch } from "../../editor.js";
-import { resizeObjectInPresentation } from "../../functions/modifiers.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import { resizeObject } from "../../store/slices/presentationSlice.js";
 import type { ResizePreview } from "../../functions/preview.js";
 import type { Slide } from "../../types/slide.js";
 
@@ -28,6 +28,8 @@ type ResizeState = {
 };
 
 function useResize({ slide }: UseResizeParams): UseResizeResult {
+  const dispatch = useAppDispatch();
+
   // Локальное состояние для отрисовки
   const [resizePreview, setResizePreview] = useState<ResizePreview | null>(
     null,
@@ -116,12 +118,14 @@ function useResize({ slide }: UseResizeParams): UseResizeResult {
           (state.width !== state.startWidth ||
             state.height !== state.startHeight)
         ) {
-          dispatch(resizeObjectInPresentation, {
-            slideId: state.slideId,
-            objectId: state.objectId,
-            width: state.width,
-            height: state.height,
-          });
+          dispatch(
+            resizeObject({
+              slideId: state.slideId,
+              objectId: state.objectId,
+              width: state.width,
+              height: state.height,
+            }),
+          );
         }
 
         // Браузер присылает click сразу после mouseup. Сбрасываем флаг, когда этот click уже обработан

@@ -1,7 +1,10 @@
-//Список всех слайдов с миниатюрами-превью. При клике на слайд делает его активным. При правом клике - предлагает удалить слайд
+//Список всех слайдов с миниатюрами-превью
 import type { Presentation } from "../../types/presentation.js";
-import { dispatch, setSelectedSlideId } from "../../editor.js";
-import { removeSlides } from "../../functions/slide.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import {
+  removeSlides,
+  setActiveSlide,
+} from "../../store/slices/presentationSlice.js";
 import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import styles from "./SlideList.module.css";
 
@@ -11,8 +14,10 @@ type SlideListProps = {
 };
 
 function SlideList({ presentation, selectedSlideId }: SlideListProps) {
+  const dispatch = useAppDispatch();
+
   function handleSelect(slideId: string): void {
-    setSelectedSlideId(slideId);
+    dispatch(setActiveSlide(slideId));
   }
 
   function handleDelete(slideId: string): void {
@@ -20,7 +25,7 @@ function SlideList({ presentation, selectedSlideId }: SlideListProps) {
     if (!window.confirm("Удалить слайд?")) {
       return;
     }
-    dispatch(removeSlides, [slideId]);
+    dispatch(removeSlides({ slideIds: [slideId] }));
   }
 
   return (
@@ -30,11 +35,11 @@ function SlideList({ presentation, selectedSlideId }: SlideListProps) {
 
         return (
           <div
-            key={slide.id} // обязательный атрибут в React для списков, чтобы виртуальный DOM понимал, какой именно слайд изменился
+            key={slide.id}
             className={
               isSelected ? `${styles.item} ${styles.active}` : styles.item // Для выбранного слайда ставим два класса (item и active), для остальных один
             }
-            onClick={() => handleSelect(slide.id)} // только когда кликнули, делаем слайд активным
+            onClick={() => handleSelect(slide.id)}
             onContextMenu={(event) => {
               event.preventDefault(); // отменяет стандартное меню браузера, чтобы вместо него сработал handleDelete
               handleDelete(slide.id);

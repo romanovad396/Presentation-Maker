@@ -1,11 +1,9 @@
 import type { TextStylePreview } from "../../functions/preview.js";
 import type { Slide, Background } from "../../types/slide.js";
 import { BackgroundPanel } from "../BackgroundPanel/BackgroundPanel.js";
-import { dispatch } from "../../editor.js";
-import {
-  changeSlideBackgroundColor,
-  addTextToSlide,
-} from "../../functions/modifiers.js";
+import { changeSlideBackgroundColor } from "../../functions/modifiers.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import { addTextObject } from "../../store/slices/presentationSlice.js";
 import { Button } from "../Button/Button.js";
 import { TextInput } from "../TextInput/TextInput.js";
 import { TextStylePanel } from "../TextStylePanel/TextStylePanel.js";
@@ -24,8 +22,9 @@ function SlideProperties({
   onTextStylePreview,
   onBackgroundPreview,
 }: SlidePropertiesProps) {
+  const dispatch = useAppDispatch();
+
   // Панель текста показываем, только когда выделен ровно один объект и это текст
-  // Если выделена картинка (или несколько объектов), панель текста скрыта
   const selectedObjects = slide.objects.filter((object) =>
     selectedObjectIds.includes(object.id),
   );
@@ -33,18 +32,20 @@ function SlideProperties({
     selectedObjects.length === 1 ? selectedObjects[0] : null;
 
   function handleAddText(): void {
-    dispatch(addTextToSlide, {
-      slideId: slide.id,
-      type: "text",
-      content: "Новый текст",
-      x: 50,
-      y: 50,
-      width: 300,
-      height: 40,
-      fontFamily: "Arial",
-      fontSize: 24,
-      fontColor: "#000000",
-    });
+    dispatch(
+      addTextObject({
+        slideId: slide.id,
+        type: "text",
+        content: "Новый текст",
+        x: 50,
+        y: 50,
+        width: 300,
+        height: 40,
+        fontFamily: "Arial",
+        fontSize: 24,
+        fontColor: "#000000",
+      }),
+    );
   }
 
   return (

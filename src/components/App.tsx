@@ -1,31 +1,37 @@
-import type { Presentation } from "../types/presentation.js";
+import { useSelector } from "react-redux";
 import {
-  getSelectedSlideId,
-  getPreviewMode,
-  setPreviewMode,
-} from "../editor.js";
+  getPresentation,
+  getActiveSlideId,
+  getIsPreviewMode,
+} from "../store/slices/selectors.js";
+import { setPreviewMode } from "../store/slices/presentationSlice.js";
+import { useAppDispatch } from "../store/hooks.js";
+import { useHistoryUI } from "../hooks/UseHistoryUI/useHistoryUI.js";
 import { Toolbar } from "../components/Toolbar/Toolbar.js";
 import { SlideList } from "../components/SlideList/SlideList.js";
 import { Workspace } from "../components/Workspace/Workspace.js";
 import { PreviewOverlay } from "../components/PreviewOverlay/PreviewOverlay.js";
-import { useHistoryUI } from "../hooks/UseHistoryUI/useHistoryUI.js";
 import styles from "./App.module.css";
 
-type AppProps = {
-  presentation: Presentation;
-};
-
-function App({ presentation }: AppProps) {
-  const selectedSlideId = getSelectedSlideId();
+function App() {
+  // Берем даннеы из stor, когда они меняются, App перерисовывается сам
+  const presentation = useSelector(getPresentation);
+  const selectedSlideId = useSelector(getActiveSlideId);
+  const isPreviewMode = useSelector(getIsPreviewMode);
+  const dispatch = useAppDispatch();
 
   const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
 
-  if (getPreviewMode()) {
+  if (!presentation) {
+    return <div>Загрузка...</div>;
+  }
+
+  if (isPreviewMode) {
     return (
       <PreviewOverlay
         presentation={presentation}
         currentSlideId={selectedSlideId}
-        onClose={() => setPreviewMode(false)}
+        onClose={() => dispatch(setPreviewMode(false))}
       />
     );
   }

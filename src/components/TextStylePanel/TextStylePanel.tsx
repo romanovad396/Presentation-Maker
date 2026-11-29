@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { dispatch } from "../../editor.js";
-import { updateTextStyleInPresentation } from "../../functions/modifiers.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import { updateTextObjectStyle } from "../../store/slices/presentationSlice.js";
 import type { TextStylePreview } from "../../functions/preview.js";
 import type { TextObject } from "../../types/objects.js";
 import styles from "./TextStylePanel.module.css";
@@ -31,24 +31,25 @@ const FONT_FAMILIES = [
 type TextStylePanelProps = {
   slideId: string;
   object: TextObject;
-  onPreview: (preview: TextStylePreview | null) => void; // показать временный стиль на слайде (null - убрать)
+  onPreview: (preview: TextStylePreview | null) => void; // показать временный стиль на слайде
 };
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-// <input type="color"> понимает только цвет вида #rrggbb
 function toHexColor(color: string): string {
   return /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#000000";
 }
 
 function TextStylePanel({ slideId, object, onPreview }: TextStylePanelProps) {
-  const [fontFamily, setFontFamily] = useState(object.fontFamily); // useState хранит текущие значения полей панели, чтобы не дергался глобальный стейт редактора на изменение каждого символа
+  const dispatch = useAppDispatch();
+
+  const [fontFamily, setFontFamily] = useState(object.fontFamily);
   const [fontSizeText, setFontSizeText] = useState(String(object.fontSize)); // строка, потому что пользователь может печатать число по цифре
   const [fontColor, setFontColor] = useState(toHexColor(object.fontColor));
 
-  const colorInputRef = useRef<HTMLInputElement | null>(null); // нужен, чтобы получить прямой доступ к DOM-элементу выбора цвета
+  const colorInputRef = useRef<HTMLInputElement | null>(null); // получить прямой доступ к DOM-элементу выбора цвета
 
   // При выделении другого объекта или изменении его стиля панель показывает его текущие свойства
   useEffect(() => {
@@ -64,7 +65,7 @@ function TextStylePanel({ slideId, object, onPreview }: TextStylePanelProps) {
     };
   }, [object.id, onPreview]);
 
-  // Записывает новый стиль в модель. Если ничего не изменилось, модель не трогаем
+  // Записывает новый стиль в модель
   function applyStyle(
     fontFamily: string,
     fontSize: number,
@@ -77,16 +78,17 @@ function TextStylePanel({ slideId, object, onPreview }: TextStylePanelProps) {
     ) {
       return;
     }
-    dispatch(updateTextStyleInPresentation, {
-      slideId,
-      objectId: object.id,
-      fontFamily,
-      fontSize,
-      fontColor,
-    });
+    dispatch(
+      updateTextObjectStyle({
+        slideId,
+        objectId: object.id,
+        fontFamily,
+        fontSize,
+        fontColor,
+      }),
+    );
   }
 
-  // Шрифт
   function handleFontFamilyChange(newFontFamily: string): void {
     setFontFamily(newFontFamily);
     applyStyle(newFontFamily, object.fontSize, object.fontColor);
@@ -94,7 +96,7 @@ function TextStylePanel({ slideId, object, onPreview }: TextStylePanelProps) {
 
   function handleFontSizeChange(text: string): void {
     setFontSizeText(text);
-    const size = Number(text); // переводит строку в число
+    const size = Number(text);
     if (
       text !== "" &&
       Number.isInteger(size) &&

@@ -1,9 +1,11 @@
 import { useCallback, useRef } from "react";
 import type { ChangeEvent } from "react";
-import { dispatch } from "../../editor.js";
-import { changeSlideBackgroundImage } from "../../functions/modifiers.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import { setSlideBackgroundImage } from "../../store/slices/presentationSlice.js";
 
 function useBackgroundImage(slideId: string) {
+  const dispatch = useAppDispatch();
+
   // Ссылка на скрытый input из разметки панели фона
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -18,7 +20,6 @@ function useBackgroundImage(slideId: string) {
       const input = event.target;
       const file = input.files?.[0];
 
-      // Сбрасываем значение, чтобы можно было выбрать тот же файл ещё раз
       input.value = "";
 
       // Не картинка - ничего не делаем
@@ -29,14 +30,16 @@ function useBackgroundImage(slideId: string) {
       const reader = new FileReader();
       reader.onload = () => {
         // Когда файл прочитан целиком, картинка попадает в модель
-        dispatch(changeSlideBackgroundImage, {
-          slideId,
-          imageUrl: reader.result as string,
-        });
+        dispatch(
+          setSlideBackgroundImage({
+            slideId,
+            imageUrl: reader.result as string,
+          }),
+        );
       };
       reader.readAsDataURL(file);
     },
-    [slideId],
+    [slideId, dispatch],
   );
 
   return { inputRef, openFilePicker, handleFileChange };

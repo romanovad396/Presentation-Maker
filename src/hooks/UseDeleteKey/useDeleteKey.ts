@@ -1,7 +1,7 @@
 // логика удаления объектов со слайда по Delete или Beckspace
 import { useEffect } from "react";
-import { dispatch } from "../../editor.js";
-import { removeObjectsFromPresentation } from "../../functions/modifiers.js";
+import { useAppDispatch } from "../../store/hooks.js";
+import { removeObjects } from "../../store/slices/presentationSlice.js";
 import type { Slide } from "../../types/slide.js";
 
 type UseDeleteKeyParams = {
@@ -16,6 +16,8 @@ function useDeleteKey({
   selectedObjectIds,
   onDeleted,
 }: UseDeleteKeyParams): void {
+  const dispatch = useAppDispatch();
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
       if (
@@ -26,9 +28,8 @@ function useDeleteKey({
         return;
       }
 
-      // Если пользователь печатает в поле ввода (например, название презентации),
       // Backspace должен стирать буквы, а не удалять объекты со слайда
-      const target = event.target as HTMLElement; // В объекте события (event) свойство target указывает на исходный DOM-узел, на котором непосредственно произошло действие
+      const target = event.target as HTMLElement; // В (event) свойство target указывает на исходный DOM-узел, на котором непосредственно произошло действие
       if (
         target.tagName === "INPUT" ||
         target.tagName === "TEXTAREA" ||
@@ -41,23 +42,23 @@ function useDeleteKey({
       // Предотвращаем выделение текста
       event.preventDefault();
 
-      // Удаляем все выделенные объекты одним dispatch
-      dispatch(removeObjectsFromPresentation, {
-        slideId: slide.id,
-        objectIds: selectedObjectIds,
-      });
+      dispatch(
+        removeObjects({
+          slideId: slide.id,
+          objectIds: selectedObjectIds,
+        }),
+      );
 
       onDeleted();
     }
 
-    // Начинаем отслеживать нажатия клавиш
     document.addEventListener("keydown", handleKeyDown);
 
     // Удаляем обработчик, когда эффект больше не нужен
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [slide, selectedObjectIds, onDeleted]);
+  }, [slide, selectedObjectIds, onDeleted, dispatch]);
 }
 
 export { useDeleteKey };
