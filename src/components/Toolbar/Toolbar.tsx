@@ -10,6 +10,7 @@ import { downloadJson } from "../../files.js";
 import { usePdfExport } from "../../hooks/UsePdfExport/usePdfExport.js";
 import { useImageInsert } from "../../hooks/UseImageInsert/useImageInsert.js";
 import { Button } from "../Button/Button.js";
+import { LogoutButton } from "../LogoutButton/LogoutButton.js";
 import { TextInput } from "../TextInput/TextInput.js";
 import styles from "./Toolbar.module.css";
 
@@ -43,18 +44,16 @@ function Toolbar({
   function handleAddSlide(): void {
     dispatch(addSlide({}));
   }
-  // Презентация превращается в текстовый файл формата JSON для скачивания
+  // Презентация в формат JSON для скачивания
   function handleSave(): void {
     const json = savePresentation(presentation);
     downloadJson(`${presentation.name}.json`, json);
   }
 
-  // Запускает экспорт всех слайдов в PDF
   function handleExportPdf(): void {
     exportToPdf(presentation);
   }
 
-  // Включает полноэкранный режим
   function handleStartPreview(): void {
     dispatch(setPreviewMode(true));
   }
@@ -88,6 +87,7 @@ function Toolbar({
         onClick={handleStartPreview}
         className={styles.presentButton}
       />
+      <LogoutButton />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+// 	Обработка действий и изменение состояния
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit"; // специальный тип действия - данные, которые нужно изменить
 import type { Presentation } from "../../types/presentation.js";
@@ -50,7 +51,6 @@ const initialState: PresentationState = {
 };
 
 // Применяет функцию к презентации в состоянии
-// Все изменения презентации идут через неё
 function applyChange(
   state: PresentationState,
   change: (presentation: Presentation) => Presentation,
@@ -80,9 +80,9 @@ const presentationSlice = createSlice({
   name: "presentation",
   initialState,
   reducers: {
-    // Загружает презентацию в store при запуске приложения
+    clearPresentation: () => initialState,
     setPresentation: (state, action: PayloadAction<Presentation>) => {
-      // action.payload - это данные, которые пришли извне (сама презентация)
+      // action.payload - это данные, которые пришли извне
       state.presentation = action.payload;
       state.activeSlideId = action.payload.slides[0]?.id ?? null;
       state.past = [];
@@ -224,6 +224,7 @@ const presentationSlice = createSlice({
 });
 
 export const {
+  clearPresentation,
   setPresentation,
   setActiveSlide,
   setPreviewMode,

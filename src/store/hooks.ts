@@ -1,3 +1,4 @@
+// типизированный хук для dispatch
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "./index.js";
 

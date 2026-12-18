@@ -14,7 +14,7 @@ import { PreviewOverlay } from "../components/PreviewOverlay/PreviewOverlay.js";
 import styles from "./App.module.css";
 
 function App() {
-  // Берем даннеы из stor, когда они меняются, App перерисовывается сам
+  // Берем даннеы из store, когда они меняются, App перерисовывается сам
   const presentation = useSelector(getPresentation);
   const selectedSlideId = useSelector(getActiveSlideId);
   const isPreviewMode = useSelector(getIsPreviewMode);

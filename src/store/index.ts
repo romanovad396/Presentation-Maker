@@ -1,7 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import presentationReducer from "./slices/presentationSlice.js";
 
-// Единое хранилище состояния всего приложения
 export const store = configureStore({
   reducer: {
     presentation: presentationReducer,

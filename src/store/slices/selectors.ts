@@ -1,3 +1,4 @@
+// Получение данных из Redux
 import type { RootState } from "../index.js";
 
 export const getPresentation = (state: RootState) =>

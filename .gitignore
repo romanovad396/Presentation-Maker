@@ -7,3 +7,9 @@ package.json
 tsconfig.json
 vite.config.ts
 node_modules/
+dist/
+pocketbase/pocketbase.exe
+pocketbase/*.zip
+pocketbase/CHANGELOG.md
+pocketbase/LICENSE.md
+pocketbase/pb_data/
