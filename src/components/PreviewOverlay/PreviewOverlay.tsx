@@ -1,4 +1,5 @@
-import type { Presentation } from "../../types/presentation.js";
+import { useSelector } from "react-redux";
+import { getSlides, getActiveSlideId } from "../../store/slices/selectors.js";
 import type { Slide } from "../../types/slide.js";
 import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import { Button } from "../Button/Button.js";
@@ -7,26 +8,19 @@ import { useEscapeKey } from "../../hooks/UseEscapeKey/useEscapeKey.js";
 import { useWindowSize } from "../../hooks/UseWindowSize/useWindowSize.js";
 import { SLIDE_WIDTH, SLIDE_HEIGHT } from "../../constant.js";
 
-// Высота нижней панели с кнопками
 const CONTROLS_HEIGHT = 60;
 
 type PreviewOverlayProps = {
-  presentation: Presentation;
-  currentSlideId: string | null;
   onClose: () => void;
 };
 
-function PreviewOverlay({
-  presentation,
-  currentSlideId,
-  onClose,
-}: PreviewOverlayProps) {
-  useEscapeKey(onClose); // Escape закрывает предпросмотр
+function PreviewOverlay({ onClose }: PreviewOverlayProps) {
+  useEscapeKey(onClose);
 
-  // Размер окна: при его изменении компонент перерисуется, и scale пересчитается
   const { width: windowWidth, height: windowHeight } = useWindowSize();
 
-  const slides = presentation.slides;
+  const slides = useSelector(getSlides) ?? [];
+  const currentSlideId = useSelector(getActiveSlideId);
 
   // Позиция текущего слайда в списке. Если не нашли, показываем первый
   const foundIndex = slides.findIndex((slide) => slide.id === currentSlideId);

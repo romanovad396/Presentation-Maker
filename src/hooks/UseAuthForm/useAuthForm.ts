@@ -31,7 +31,7 @@ function useAuthForm(isRegistration: boolean) {
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ): Promise<void> {
-    event.preventDefault(); // 	отключаем стандартное действие браузера
+    event.preventDefault();
     if (submittingRef.current) {
       return;
     }

@@ -1,0 +1,34 @@
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+
+    max-width: 360px;
+    padding: 16px 24px;
+
+    border-radius: 12px;
+    box-sizing: border-box;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+    z-index: 1100;
+}
+
+.success {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.error {
+    background: #fce8e6;
+    color: #b3261e;
+}
+
+.info {
+    background: #e8f0fe;
+    color: #0b57d0;
+}

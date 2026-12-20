@@ -1,4 +1,6 @@
 /* Общие стили страницы: :global говорит модулю не переименовывать этот селектор */
+@import "../pages/PresentationsPage/PresentationsPage.module.css";
+
 :global(body) {
   margin: 0;
   font-family: Roboto, "Google Sans", Arial, sans-serif;

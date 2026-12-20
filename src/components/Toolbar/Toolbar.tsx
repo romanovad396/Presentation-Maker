@@ -1,4 +1,13 @@
-import type { Presentation } from "../../types/presentation.js";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { Toast } from "../Toast/Toast.js";
+import { useAutoSaveContext } from "../../context/AutoSaveContext.js";
+import type { SaveStatus } from "../../hooks/UseAutoSave/useAutoSave.js";
+import { useSelector } from "react-redux";
+import {
+  getPresentation,
+  getActiveSlideId,
+} from "../../store/slices/selectors.js";
+import { useHistoryUI } from "../../hooks/UseHistoryUI/useHistoryUI.js";
 import { useAppDispatch } from "../../store/hooks.js";
 import {
   addSlide,
@@ -14,28 +23,71 @@ import { LogoutButton } from "../LogoutButton/LogoutButton.js";
 import { TextInput } from "../TextInput/TextInput.js";
 import styles from "./Toolbar.module.css";
 
-type ToolbarProps = {
-  presentation: Presentation;
-  selectedSlideId: string | null;
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
+const statusMessages: Record<SaveStatus, string> = {
+  idle: "Не сохранено",
+  saving: "Сохранение...",
+  saved: "Сохранено",
+  error: "Ошибка сохранения",
 };
 
-function Toolbar({
-  presentation,
-  selectedSlideId,
-  canUndo,
-  canRedo,
-  onUndo,
-  onRedo,
-}: ToolbarProps) {
+type ToastMessage = {
+  message: string;
+  type: "success" | "error" | "info";
+};
+
+function Toolbar() {
   const dispatch = useAppDispatch();
+
+  const { status, triggerSave } = useAutoSaveContext();
+
+  const current = useSelector(getPresentation);
+  const selectedSlideId = useSelector(getActiveSlideId);
+
+  const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
 
   const { inputRef, openFilePicker, handleFileChange } =
     useImageInsert(selectedSlideId);
+
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const prevStatusRef = useRef(status); // запоминаем предыдущий статус
+
+  const handleCloseToast = useCallback(() => {
+    setToast(null); // чтобы таймер уведомления не запускался заново при каждом обновлении панели
+  }, []);
+
+  // Отслеживание результата сохранения
+  useEffect(() => {
+    if (prevStatusRef.current === "saving") {
+      if (status === "saved") {
+        setToast({
+          message: "Презентация сохранена",
+          type: "success",
+        });
+      }
+
+      if (status === "error") {
+        setToast({
+          message: "Не удалось сохранить презентацию",
+          type: "error",
+        });
+      }
+    }
+
+    if (status === "saving") {
+      setToast(null);
+    }
+
+    prevStatusRef.current = status;
+  }, [status]);
+
   const { exportToPdf, isExporting } = usePdfExport();
+
+  if (!current) {
+    return null;
+  }
+
+  const presentation = current;
 
   function handleNameChange(name: string): void {
     dispatch(updatePresentationName(name));
@@ -76,7 +128,13 @@ function Toolbar({
         style={{ display: "none" }}
         onChange={handleFileChange}
       />
-      <Button text="Сохранить" onClick={handleSave} />
+      <Button text="Скачать JSON" onClick={handleSave} />
+      <Button
+        text={
+          status === "error" ? "Повторить сохранение" : statusMessages[status]
+        }
+        onClick={triggerSave}
+      />
       <Button
         text="Экспорт PDF"
         onClick={handleExportPdf}
@@ -88,6 +146,14 @@ function Toolbar({
         className={styles.presentButton}
       />
       <LogoutButton />
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={handleCloseToast}
+        />
+      )}
     </div>
   );
 }

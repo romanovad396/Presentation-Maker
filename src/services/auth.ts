@@ -1,4 +1,4 @@
-// операции авторизации
+// Запросы для авторизации пользователей
 import { ClientResponseError } from "pocketbase";
 import { pb } from "./pocketbase.js";
 

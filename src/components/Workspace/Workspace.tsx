@@ -1,4 +1,5 @@
-import type { Presentation } from "../../types/presentation.js";
+import { useSelector } from "react-redux";
+import { getActiveSlide } from "../../store/slices/selectors.js";
 import type { TextStylePreview } from "../../functions/preview.js";
 import type { Background } from "../../types/slide.js";
 import { useMemo, useRef, useState } from "react";
@@ -11,16 +12,11 @@ import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import { SlideProperties } from "../SlideProperties/SlideProperties.js";
 import styles from "./Workspace.module.css";
 
-type WorkspaceProps = {
-  presentation: Presentation;
-  selectedSlideId: string | null;
-};
+function Workspace() {
+  const selectedSlide = useSelector(getActiveSlide);
+  const selectedSlideId = selectedSlide?.id ?? null;
 
-function Workspace({ presentation, selectedSlideId }: WorkspaceProps) {
-  const selectedSlide =
-    presentation.slides.find((slide) => slide.id === selectedSlideId) ?? null; // ?? - если слева undefined или null, превратит это жестко в null
-
-  const slideWrapperRef = useRef<HTMLDivElement | null>(null); //ссылка-переменная, значение которой сохраняется между рендерами и при изменении не вызывает повторную перерисовку компонента
+  const slideWrapperRef = useRef<HTMLDivElement | null>(null);
 
   const { selectedObjectIds, selectObject, clearSelection } =
     useSelection(selectedSlideId);

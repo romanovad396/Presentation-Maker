@@ -1,6 +1,7 @@
 //Список всех слайдов с миниатюрами-превью
-import type { Presentation } from "../../types/presentation.js";
+import { useSelector } from "react-redux";
 import { useAppDispatch } from "../../store/hooks.js";
+import { getSlides, getActiveSlideId } from "../../store/slices/selectors.js";
 import {
   removeSlides,
   setActiveSlide,
@@ -8,29 +9,27 @@ import {
 import { SlidePreview } from "../SlidePreview/SlidePreview.js";
 import styles from "./SlideList.module.css";
 
-type SlideListProps = {
-  presentation: Presentation;
-  selectedSlideId: string | null;
-};
-
-function SlideList({ presentation, selectedSlideId }: SlideListProps) {
+function SlideList() {
   const dispatch = useAppDispatch();
+
+  const slides = useSelector(getSlides);
+  const selectedSlideId = useSelector(getActiveSlideId);
 
   function handleSelect(slideId: string): void {
     dispatch(setActiveSlide(slideId));
   }
-
+  // Появляется стандартное системное окошко подтверждения от браузера
   function handleDelete(slideId: string): void {
-    // Появляется стандартное системное окошко подтверждения от браузера
     if (!window.confirm("Удалить слайд?")) {
       return;
     }
+
     dispatch(removeSlides({ slideIds: [slideId] }));
   }
 
   return (
     <div className={styles.list}>
-      {presentation.slides.map((slide) => {
+      {slides?.map((slide) => {
         const isSelected = slide.id === selectedSlideId;
 
         return (
@@ -50,6 +49,7 @@ function SlideList({ presentation, selectedSlideId }: SlideListProps) {
                 <SlidePreview slide={slide} />
               </div>
             </div>
+
             <div className={styles.name}>{slide.name}</div>
           </div>
         );
